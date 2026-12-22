@@ -1648,6 +1648,16 @@ def test_optionals_are_ignored_for_now():
     assert Injector().call_with_injection(fun) == ''
 
 
+def test_call_with_injection_does_not_inspect_signature_without_injectable_parameters():
+    def function(a: int, b: int) -> int:
+        return a + b
+
+    # inspect.signature() raises TypeError when __signature__ isn't a Signature.
+    function.__signature__ = object()
+
+    assert Injector().call_with_injection(function, args=(1,), kwargs={'b': 2}) == 3
+
+
 def test_explicitly_passed_parameters_override_injectable_values():
     # The class needs to be defined globally for the 'X' forward reference to be able to be resolved.
     global X
