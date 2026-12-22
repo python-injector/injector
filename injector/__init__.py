@@ -1096,15 +1096,18 @@ class Injector:
         """
 
         bindings = get_bindings(callable)
-        signature = inspect.signature(callable)
         full_args = args
         if self_ is not None:
             full_args = (self_,) + full_args
-        bound_arguments = signature.bind_partial(*full_args)
 
-        needed = dict(
-            (k, v) for (k, v) in bindings.items() if k not in kwargs and k not in bound_arguments.arguments
-        )
+        needed = {}
+        if bindings:
+            bound_arguments = inspect.signature(callable).bind_partial(*full_args)
+            needed = dict(
+                (k, v)
+                for (k, v) in bindings.items()
+                if k not in kwargs and k not in bound_arguments.arguments
+            )
 
         dependencies = self.args_to_inject(
             function=callable,
