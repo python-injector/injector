@@ -989,6 +989,19 @@ def test_multibind_child_when_parent_has_non_multibinder_binding() -> None:
     assert child.get(List[str]) == ['child_multibind']
 
 
+def test_multibind_child_propagates_key_error_from_parent_provider() -> None:
+    class FailingModule(Module):
+        @multiprovider
+        def provide_items(self) -> List[str]:
+            raise KeyError('missing key in parent factory')
+
+    parent = Injector([FailingModule()])
+    child = parent.create_child_injector()
+    child.binder.multibind(List[str], to=['child item'])
+
+    with pytest.raises(KeyError, match='missing key in parent factory'):
+        child.get(List[str])
+
 
 def test_regular_bind_and_provider_dont_work_with_multibind():
     # We only want multibind and multiprovider to work to avoid confusion

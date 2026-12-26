@@ -353,10 +353,11 @@ class MultiBinder(Provider, Generic[T]):
         if self._owner_binder.parent and self._interface is not None:
             try:
                 parent_binding, _ = self._owner_binder.parent._get_binding(self._interface)
-                if isinstance(parent_binding.provider, MultiBinder):
-                    yield from parent_binding.provider.get_scoped_providers(injector)
             except KeyError:
                 pass
+            else:
+                if isinstance(parent_binding.provider, MultiBinder):
+                    yield from parent_binding.provider.get_scoped_providers(injector)
 
         for binding in self._multi_bindings:
             scope_binding, _ = self._binder.get_binding(binding.scope)
