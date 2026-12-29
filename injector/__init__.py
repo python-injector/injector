@@ -898,10 +898,14 @@ class ThreadLocalScope(Scope):
 
     def get(self, key: Type[T], provider: Provider[T]) -> Provider[T]:
         try:
-            return getattr(self._locals, repr(key))
+            context = self._locals.context
         except AttributeError:
+            context = self._locals.context = {}
+        try:
+            return context[key]
+        except KeyError:
             provider = InstanceProvider(provider.get(self.injector))
-            setattr(self._locals, repr(key), provider)
+            context[key] = provider
             return provider
 
 
