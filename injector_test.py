@@ -466,6 +466,26 @@ def test_threadlocal():
     assert a2 is not a3[0] and a3[0] is not None
 
 
+def test_threadlocal_keeps_classes_with_the_same_repr_apart():
+    def make_class():
+        @threadlocal
+        class A:
+            pass
+
+        return A
+
+    A1, A2 = make_class(), make_class()
+    assert repr(A1) == repr(A2)
+
+    injector = Injector()
+    a1 = injector.get(A1)
+    a2 = injector.get(A2)
+
+    assert type(a1) is A1
+    assert type(a2) is A2
+    assert injector.get(A1) is a1
+
+
 class Interface2:
     pass
 
